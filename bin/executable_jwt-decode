@@ -7,7 +7,7 @@
 set -euo pipefail
 
 function decode {
-  jq -rR 'select(. != "null") | split(".") | .[0],.[1] | @base64d | fromjson'
+  jq -rR 'select(. != "null") | split(".") | .[0],.[1] | gsub("-";"+") | gsub("_";"/") | @base64d | fromjson'
 }
 
 if [[ $# -gt 0 ]]; then

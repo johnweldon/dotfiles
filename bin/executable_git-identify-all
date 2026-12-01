@@ -4,10 +4,7 @@ import git_helpers
 
 command = """
 pwd
-for remote in $(git remote); do
-    echo -n "$remote ... "
-    git remote -v
-done
+git remote -v
 """
 
 git_helpers.all_git_dirs(command)

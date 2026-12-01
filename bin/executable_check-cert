@@ -14,6 +14,7 @@ OpenSSL*)
 	;;
 esac
 
+failed=0
 for p in "$@"; do
 	IFS=: read -r host port <<<"$p"
 	port="${port:-443}"
@@ -21,5 +22,9 @@ for p in "$@"; do
 	# shellcheck disable=SC2086 # opt is a trusted constant set above
 	echo |
 		openssl s_client -servername "${host}" -connect "${host}:${port}" 2>/dev/null |
-		openssl x509 -noout -issuer -subject -fingerprint -dates -email ${opt}
+		openssl x509 -noout -issuer -subject -fingerprint -dates -email ${opt} || {
+		echo "check-cert: ${p} failed" >&2
+		failed=1
+	}
 done
+exit "$failed"

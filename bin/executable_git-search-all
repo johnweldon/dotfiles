@@ -11,7 +11,7 @@ pat = sys.argv[1]
 
 command = f"""
 pwd
-git rev-list --all | xargs git grep --break --heading --line-number --full-name -e {shlex.quote(pat)}
+git rev-list --all | xargs -r sh -c 'git grep --break --heading --line-number --full-name -e "$0" "$@" || [ $? -eq 1 ]' {shlex.quote(pat)}
 """
 
 git_helpers.all_git_dirs(command)
