@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Convert Homebrew's eagerly-sourced bash_completion.d into on-demand loading.
+#
+# bash-completion sources every file in the compat dir at shell startup (~60ms
+# here, 67 files). Files placed in ~/.local/share/bash-completion/completions/
+# named after the command they complete are instead loaded by the `complete -D`
+# dynamic loader on the first tab-press for that command.
+#
+# Anything whose completed command names cannot be determined stays eager, in
+# ~/.local/share/bash-completion/compat-eager/, so no completion is silently
+# lost. ~/.local.bash_env points BASH_COMPLETION_COMPAT_DIR at that dir.
+#
+# Re-run after installing or upgrading formulae. ~/.local.bashrc does that
+# automatically when the Homebrew dir is newer than the cache.
+set -euo pipefail
+
+src=${1:-/opt/homebrew/etc/bash_completion.d}
+base=${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion
+lazy=$base/completions
+eager=$base/compat-eager
+
+[ -d "$src" ] || {
+  echo "refresh-bash-completions: no such dir: $src" >&2
+  exit 1
+}
+
+rm -rf "$lazy" "$eager"
+mkdir -p "$lazy" "$eager"
+
+python3 - "$src" "$lazy" "$eager" <<'PY'
+import os, re, shlex, sys
+
+src, lazy, eager = sys.argv[1:4]
+
+# `complete` flags that consume the following token as their argument.
+ARG_FLAGS = set("oAGWFCXPS")
+
+def commands(path):
+    """Command names a completion file registers, or empty if undeterminable."""
+    try:
+        text = open(path, encoding="utf-8", errors="replace").read()
+    except OSError:
+        return set()
+    text = re.sub(r"\\\n", " ", text)          # join line continuations
+    found = set()
+    for line in text.splitlines():
+        line = line.strip()
+        if not line.startswith("complete"):
+            continue
+        line = line.split("#", 1)[0]
+        try:
+            toks = shlex.split(line)
+        except ValueError:
+            continue
+        toks = toks[1:]                         # drop "complete"
+        # Stop at the first shell operator: a line like
+        #   complete ... $1 2>/dev/null || complete ... $1
+        # otherwise yields the literal word "complete" as a command name.
+        for stop, t in enumerate(toks):
+            if t in ("||", "&&", ";", "|", "&") or t.startswith((">", "<", "2>")):
+                toks = toks[:stop]
+                break
+        i = 0
+        while i < len(toks):
+            t = toks[i]
+            if t.startswith("-") and len(t) > 1:
+                if t[-1] in ARG_FLAGS and len(t) == 2:
+                    i += 2
+                    continue
+                i += 1
+                continue
+            # bare word: a command name, unless it is shell syntax
+            if not any(c in t for c in "$`;|&()<>*?[]{}") and t not in (
+                "complete", "do", "done", "then", "fi", "else", "return", "eval",
+            ):
+                found.add(t.lstrip("./"))
+            i += 1
+    return {c for c in found if c}
+
+lazy_n = eager_n = 0
+owner = {}
+for name in sorted(os.listdir(src)):
+    path = os.path.join(src, name)
+    if not os.path.isfile(path) and not os.path.islink(path):
+        continue
+    cmds = commands(path)
+    if not cmds:
+        os.symlink(os.path.realpath(path), os.path.join(eager, name))
+        eager_n += 1
+        print(f"  eager  {name} (no parseable `complete` registration)")
+        continue
+    for c in sorted(cmds):
+        dst = os.path.join(lazy, c)
+        if c in owner:
+            print(f"  skip   {c}: already provided by {owner[c]}, not {name}")
+            continue
+        os.symlink(os.path.realpath(path), dst)
+        owner[c] = name
+    lazy_n += 1
+
+print(f"\n{lazy_n} files lazy ({len(owner)} commands), {eager_n} files still eager")
+PY
