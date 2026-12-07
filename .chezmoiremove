@@ -3,3 +3,4 @@
 .vnc/xstartup
 bin/irssi-session
 bin/jot
+.vnc/.x11vncrc

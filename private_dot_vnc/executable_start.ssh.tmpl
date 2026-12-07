@@ -1,15 +1,41 @@
 {{ if eq .chezmoi.os "linux" -}}
 #!/usr/bin/env bash
 
+# Xtigervnc is the X server and the VNC server in one process: screen updates
+# need no polling, and DRI3 lets GL apps (ghostty) render on the GPU.
+
+set -e
+
 GEOMETRY="${GEOMETRY:-2540x1440}"
 DEPTH="${DEPTH:-24}"
+DISPLAY_NUM="${DISPLAY_NUM:-99}"
+VNC_DIR="{{ .chezmoi.homeDir }}/.vnc"
 
-export GEOMETRY
+# Prefer the Intel iGPU where there is one (on belfalas this keeps GL off the amdgpu dGPU).
+RENDERNODE=/dev/dri/by-path/pci-0000:00:02.0-render
+[ -e "$RENDERNODE" ] || RENDERNODE=auto
 
-xvfb-run \
-  --auto-servernum \
-  --auth-file="{{ .chezmoi.homeDir }}/.vnc/.Xauth" \
-  --error-file="{{ .chezmoi.homeDir }}/.vnc/xvfb.log" \
-  --server-args="-screen 0 ${GEOMETRY}x${DEPTH}" \
-  "{{ .chezmoi.homeDir }}/.vnc/xstartup.ssh"
+export DISPLAY=":$DISPLAY_NUM" XAUTHORITY="$VNC_DIR/.Xauth"
+xauth -q -f "$XAUTHORITY" add "$DISPLAY" . "$(mcookie)"
+
+Xtigervnc "$DISPLAY" \
+  -auth "$XAUTHORITY" \
+  -geometry "$GEOMETRY" \
+  -depth "$DEPTH" \
+  -localhost \
+  -rfbport 5900 \
+  -SecurityTypes VncAuth \
+  -rfbauth "$VNC_DIR/passwd" \
+  -AlwaysShared \
+  -rendernode "$RENDERNODE" \
+  >"$VNC_DIR/Xtigervnc.log" 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null' EXIT
+
+for _ in $(seq 50); do
+  [ -S "/tmp/.X11-unix/X$DISPLAY_NUM" ] && break
+  sleep 0.1
+done
+
+"$VNC_DIR/xstartup.ssh"
 {{- end }}
