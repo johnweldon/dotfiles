@@ -12,6 +12,10 @@ x11vnc \
 
 [ -f "{{ .chezmoi.homeDir }}/.vnc/.Xresources" ] && xrdb "{{ .chezmoi.homeDir }}/.vnc/.Xresources"
 
+# Give D-Bus and systemd-activated services (xdg-desktop-portal-gtk) this display;
+# without it every GTK app launch stalls on a 25s portal timeout.
+dbus-update-activation-environment --systemd DISPLAY XAUTHORITY
+
 xsetroot -solid grey
 
 i3
