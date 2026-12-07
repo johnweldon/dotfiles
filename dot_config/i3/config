@@ -144,6 +144,7 @@ bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'You pressed the exit shortcu
 
 bindsym $mod+b exec google-chrome
 bindsym $mod+Shift+f exec firefox
+bindsym $mod+Shift+b exec surf
 
 # resize window (you can also use the mouse for that)
 mode "resize" {
