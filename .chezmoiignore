@@ -11,6 +11,10 @@ CLAUDE.md
 .config/environment.d
 .config/kitty
 {{ end -}}
+{{/* i3 runs the SSH VNC session (.vnc) on Linux hosts. */ -}}
+{{ if or (ne .chezmoi.os "linux") (and (hasKey . "profile") (eq .profile "minimal")) -}}
+.config/i3
+{{ end -}}
 {{/* work: a full environment whose package list and machine-local files come
        from a private repo, so the personal Brewfile and desktop-only pieces stay off. */ -}}
 {{/* zsh files deploy only where chezmoi data says shell = "zsh". */ -}}
