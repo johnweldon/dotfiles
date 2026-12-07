@@ -1,0 +1,39 @@
+{{ if and (eq .chezmoi.os "linux") (not (and (hasKey . "profile") (eq .profile "minimal"))) -}}
+#!/usr/bin/env bash
+#
+# Set the GNOME Terminal settings (the default terminal of the i3 VNC session) to
+# the ones below, replacing whatever the host had. The font comes from
+# .chezmoiexternal.toml.tmpl (Nerd Fonts v3.4.0 InconsolataGo). Runs again
+# whenever this file changes.
+
+set -euo pipefail
+
+command -v fc-cache >/dev/null && fc-cache "$HOME/.local/share/fonts"
+command -v dconf >/dev/null || exit 0
+
+dconf reset -f /org/gnome/terminal/
+dconf load /org/gnome/terminal/ <<'EOF'
+[legacy]
+default-show-menubar=false
+mnemonics-enabled=true
+
+[legacy/profiles:/:b1dcc9dd-5262-4d8d-a863-c897e6d979b9]
+audible-bell=false
+background-color='rgb(0,0,0)'
+bold-is-bright=true
+cursor-background-color='rgb(0,0,0)'
+cursor-colors-set=false
+cursor-foreground-color='rgb(225,224,31)'
+cursor-shape='ibeam'
+default-size-columns=132
+default-size-rows=50
+font='InconsolataGo Nerd Font Mono 14'
+foreground-color='rgb(208,207,204)'
+login-shell=true
+text-blink-mode='focused'
+use-system-font=false
+use-theme-colors=false
+use-theme-transparency=false
+visible-name='Default'
+EOF
+{{ end -}}

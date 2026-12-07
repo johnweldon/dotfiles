@@ -1,0 +1,13 @@
+{{/* GNOME Terminal font for the Linux VNC hosts; see run_onchange_after_53-gnome-terminal.sh.tmpl. */ -}}
+{{ if and (eq .chezmoi.os "linux") (not (and (hasKey . "profile") (eq .profile "minimal"))) -}}
+{{ $nf := "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/InconsolataGo.tar.xz" -}}
+[".local/share/fonts/InconsolataGoNerdFontMono-Regular.ttf"]
+    type = "archive-file"
+    url = "{{ $nf }}"
+    path = "InconsolataGoNerdFontMono-Regular.ttf"
+
+[".local/share/fonts/InconsolataGoNerdFontMono-Bold.ttf"]
+    type = "archive-file"
+    url = "{{ $nf }}"
+    path = "InconsolataGoNerdFontMono-Bold.ttf"
+{{ end -}}
