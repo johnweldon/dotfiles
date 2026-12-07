@@ -15,7 +15,8 @@ VNC_DIR="{{ .chezmoi.homeDir }}/.vnc"
 RENDERNODE=/dev/dri/by-path/pci-0000:00:02.0-render
 [ -e "$RENDERNODE" ] || RENDERNODE=auto
 
-export DISPLAY=":$DISPLAY_NUM" XAUTHORITY="$VNC_DIR/.Xauth"
+# ~/.Xauthority: the AppArmor X abstraction (surf and others) only allows the standard cookie paths.
+export DISPLAY=":$DISPLAY_NUM" XAUTHORITY="$HOME/.Xauthority"
 xauth -q -f "$XAUTHORITY" add "$DISPLAY" . "$(mcookie)"
 
 Xtigervnc "$DISPLAY" \
