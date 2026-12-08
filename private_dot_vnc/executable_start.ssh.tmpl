@@ -17,6 +17,10 @@ RENDERNODE=/dev/dri/by-path/pci-0000:00:02.0-render
 
 # ~/.Xauthority: the AppArmor X abstraction (surf and others) only allows the standard cookie paths.
 export DISPLAY=":$DISPLAY_NUM" XAUTHORITY="$HOME/.Xauthority"
+
+# Desktop apps are local to this X display, not ssh clients: with SSH_CONNECTION set, Claude Code
+# copies only via OSC 52, which gnome-terminal (VTE) ignores, instead of xclip.
+unset SSH_CONNECTION SSH_CLIENT SSH_TTY
 xauth -q -f "$XAUTHORITY" add "$DISPLAY" . "$(mcookie)"
 
 Xtigervnc "$DISPLAY" \
