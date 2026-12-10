@@ -5,7 +5,7 @@
   s  = status -s
   sm = submodule
 
-  l   = log -n 25 --graph --abbrev=3
+  l   = log -n 25 --graph --abbrev=3 --pretty=signed
   la  = log --all --abbrev=3
   lg  = log --graph --abbrev=3
   lga = log --graph --all --abbrev=3
@@ -14,7 +14,7 @@
 
   ls  = ls-files
   lsc = diff --cached --name-only --diff-filter=ARMTC --relative
-  lsf = "!f() { git diff-tree --no-commit-id --name-only -r ${1:-HEAD}; }; f"
+  lsf = show --name-only --format=
   lsm = ls-files -m
   lsu = diff --name-only --diff-filter=U --relative
   un  = ls-files -o --exclude-standard
@@ -22,18 +22,19 @@
   d  = diff --patch-with-stat
   dc = diff --cached --patch-with-stat -w
   dw = diff --word-diff=color --patch-with-stat
-  sh = "!f() { git show --pretty=medium --minimal -w ${1:-HEAD}; }; f"
+  sh = show --pretty=medium --minimal -w
 
-  f = "!f() { git fetch --tags --prune; }; f"
-  fa = "!f() { git fetch --all --tags; }; f"
+  f  = fetch --tags --prune
+  fa = fetch --all --tags
 
-  amend        = commit --amend --reuse-message=HEAD
-  authors      = shortlog -senc
-  branches     = branch -a
-  contributors = shortlog -senc
-  ignored      = !git ls-files -v | grep "^[[:lower:]]"
-  remotes      = remote -v
-  tags         = tag -l
+  amend      = commit --amend --reuse-message=HEAD
+  assumed    = !git ls-files -v | grep "^[[:lower:]]"
+  authors    = shortlog -sne
+  branches   = branch -a
+  committers = shortlog -snec
+  ignored    = ls-files -o -i --exclude-standard --directory
+  remotes    = remote -v
+  tags       = tag -l
 
   push-all = "!f() { for remote in $(git remote); do git push $remote; done; }; f"
 

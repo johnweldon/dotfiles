@@ -80,8 +80,14 @@
 [log]
 	date = iso
 
+# %G? verifies each commit's signature (two ssh-keygen runs per commit), so
+# only bounded views use the "signed" format; full-history walks stay fast.
+[pretty]
+	line = %C(auto)%h%Creset %C(auto)%D%Creset %s %C(dim cyan)(%cr)%Creset %C(dim green)%aN <%aE>%Creset
+	signed = %C(cyan)%G? %Creset%C(auto)%h%Creset %C(auto)%D%Creset %s %C(dim cyan)(%cr)%Creset %C(dim green)%aN <%aE>%Creset
+
 [format]
-	pretty = %C(cyan)%G? %Creset%C(auto)%h%Creset %C(auto)%D%Creset %s %C(dim cyan)(%cr)%Creset %C(dim green)%aN <%aE>%Creset
+	pretty = line
 
 [gpg "ssh"]
 	allowedSignersFile = {{ .chezmoi.homeDir }}/.ssh/allowed_signers
