@@ -57,6 +57,13 @@ Host *
   # Load a key into the agent on first use instead of from shell startup.
   # Skipped when a password manager's agent owns the keys.
   AddKeysToAgent yes
+{{-   if eq .chezmoi.os "darwin" }}
+  # Apple's ssh reads key passphrases from the login keychain, so apps
+  # launched by launchd (empty agent after boot) can still use the keys.
+  # Homebrew's ssh lacks the option; IgnoreUnknown keeps it parsing.
+  IgnoreUnknown UseKeychain
+  UseKeychain yes
+{{-   end }}
 {{- end }}
 
 # Prefer a host's mDNS name when it answers on the current link. This is the
